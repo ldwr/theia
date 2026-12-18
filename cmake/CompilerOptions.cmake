@@ -9,6 +9,16 @@ set(THEIA_ARCH "native" CACHE STRING
 option(THEIA_CLANG_TIDY "Run clang-tidy on Theia's own sources while compiling" OFF)
 
 add_compile_options("-march=${THEIA_ARCH}")
+
+# GCC on Windows assumes stack slots are aligned for AVX/AVX-512 moves but only aligns the stack
+# to 16 bytes (GCC bug 54412), so aligned vector moves to the stack can fault. Encoding them as
+# unaligned moves avoids that and costs nothing on modern CPUs when the data is aligned anyway.
+# With LTO the code is assembled at link time, so the linker needs the flag too.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    add_compile_options(-Wa,-muse-unaligned-vector-move)
+    add_link_options(-Wa,-muse-unaligned-vector-move)
+endif()
+
 add_compile_definitions($<$<CONFIG:Debug>:_GLIBCXX_ASSERTIONS>)
 
 # A self-contained exe: no MinGW runtime DLLs next to it.

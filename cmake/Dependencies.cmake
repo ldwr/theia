@@ -53,10 +53,13 @@ set(GLFW_BUILD_DOCS OFF)
 set(GLFW_BUILD_EXAMPLES OFF)
 set(GLFW_BUILD_TESTS OFF)
 set(GLFW_INSTALL OFF)
+set(DOCTEST_NO_INSTALL ON)
+set(DOCTEST_WITH_TESTS OFF)
 
-FetchContent_MakeAvailable(glfw imgui)
+FetchContent_MakeAvailable(glfw imgui doctest)
 
 target_compile_options(glfw PRIVATE -w)
+target_compile_options(doctest_with_main PRIVATE -w)
 
 add_library(imgui STATIC
     "${imgui_SOURCE_DIR}/imgui.cpp"

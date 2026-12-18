@@ -1,0 +1,5 @@
+# doctest's assertion macros expand into branches, which inflates the cognitive complexity of
+# test cases that are flat lists of checks.
+InheritParentConfig: true
+Checks: >
+  -readability-function-cognitive-complexity

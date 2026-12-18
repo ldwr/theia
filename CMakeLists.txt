@@ -22,4 +22,8 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 include(CompilerOptions)
 include(Dependencies)
 
+enable_testing()
+
 add_subdirectory(src)
+add_subdirectory(tests)
+add_subdirectory(bench)

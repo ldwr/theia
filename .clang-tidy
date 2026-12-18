@@ -6,6 +6,9 @@
 #   bugprone-signed-bitwise                ImGui flags are int enums by design; our bit code is unsigned
 #   modernize-use-std-print                std::print throws when it cannot write, and stderr is not
 #                                          writable in GUI-subsystem builds: diagnostics use fprintf
+#   modernize-use-designated-initializers  table rows read better positionally
+#   readability-trailing-comma             one-line lists read better without
+#   readability-math-missing-parentheses   rank * 8 + file needs no parentheses
 Checks: >
   -*,
   bugprone-*,
@@ -17,7 +20,10 @@ Checks: >
   -readability-magic-numbers,
   -bugprone-easily-swappable-parameters,
   -bugprone-signed-bitwise,
-  -modernize-use-std-print
+  -modernize-use-std-print,
+  -modernize-use-designated-initializers,
+  -readability-trailing-comma,
+  -readability-math-missing-parentheses
 
 WarningsAsErrors: '*'
 HeaderFilterRegex: '.*[/\\]src[/\\].*'
@@ -31,6 +37,7 @@ CheckOptions:
   readability-identifier-naming.EnumCase: CamelCase
   readability-identifier-naming.EnumConstantCase: CamelCase
   readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.TypeAliasIgnoredRegexp: '^[a-z_]+_type$' # iterator protocol names
   readability-identifier-naming.TemplateParameterCase: CamelCase
   readability-identifier-naming.FunctionCase: camelBack
   readability-identifier-naming.MethodCase: camelBack
