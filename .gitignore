@@ -16,3 +16,12 @@ build/
 
 # Other
 internal/
+
+# Engine binaries (built by tools/build_stockfish.ps1)
+engines/
+
+# Lichess puzzle download (input to tools/make_puzzles.py)
+lichess_db_puzzle.csv*
+
+# Personal CMake presets
+CMakeUserPresets.json
