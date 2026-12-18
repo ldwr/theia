@@ -1,0 +1,18 @@
+# Build files
+build/
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.pdb
+
+# Editor
+.vs
+.vscode
+.cache
+
+# Other
+internal/
