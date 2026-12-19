@@ -35,3 +35,8 @@ add_custom_target(engine_copy ALL
     COMMAND "${CMAKE_COMMAND}" "-DSOURCE=${PROJECT_SOURCE_DIR}/engines/stockfish.exe"
             "-DDESTINATION=${CMAKE_RUNTIME_OUTPUT_DIRECTORY}" -P "${PROJECT_SOURCE_DIR}/cmake/CopyIfPresent.cmake"
     VERBATIM)
+
+add_custom_target(assets_copy ALL
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory_if_different
+            "${PROJECT_SOURCE_DIR}/assets" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets"
+    VERBATIM)

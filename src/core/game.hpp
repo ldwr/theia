@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <span>
+#include <string_view>
 #include <vector>
 
 namespace theia::core {
@@ -33,6 +34,9 @@ struct GameOutcome {
 
     friend constexpr bool operator==(GameOutcome, GameOutcome) noexcept = default;
 };
+
+/// The outcome as a sentence, such as "White wins by checkmate."; empty while the game is on.
+[[nodiscard]] std::string_view describe(GameOutcome outcome) noexcept;
 
 /// When the threefold-repetition and fifty-move draws end a game. Under FIDE rules they must be
 /// claimed; fivefold repetition and the 75-move rule end it automatically either way.

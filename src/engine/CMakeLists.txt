@@ -1,5 +1,6 @@
 add_library(theia_engine STATIC
     process.cpp
+    strength.cpp
     uci_engine.cpp
     uci_parse.cpp)
 add_library(theia::engine ALIAS theia_engine)

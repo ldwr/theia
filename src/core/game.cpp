@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <utility>
 
 namespace theia::core {
 namespace {
@@ -20,6 +21,43 @@ GameOutcome drawBy(Termination termination) noexcept {
 }
 
 } // namespace
+
+std::string_view describe(GameOutcome outcome) noexcept {
+    const bool whiteWins = outcome.result == GameResult::WhiteWins;
+    switch (outcome.termination) {
+    case Termination::None:
+        return "";
+    case Termination::Checkmate:
+        return whiteWins ? "White wins by checkmate." : "Black wins by checkmate.";
+    case Termination::Resignation:
+        return whiteWins ? "White wins by resignation." : "Black wins by resignation.";
+    case Termination::Timeout:
+        if (outcome.result == GameResult::Draw) {
+            return "Draw: time ran out, but the opponent cannot checkmate.";
+        }
+        return whiteWins ? "White wins on time." : "Black wins on time.";
+    case Termination::Stalemate:
+        return "Draw by stalemate.";
+    case Termination::InsufficientMaterial:
+        return "Draw: neither side can checkmate.";
+    case Termination::ThreefoldRepetition:
+        return "Draw by threefold repetition.";
+    case Termination::FivefoldRepetition:
+        return "Draw by fivefold repetition.";
+    case Termination::FiftyMoveRule:
+        return "Draw by the fifty-move rule.";
+    case Termination::SeventyFiveMoveRule:
+        return "Draw by the seventy-five-move rule.";
+    case Termination::DrawAgreement:
+        return "Draw by agreement.";
+    case Termination::Unspecified:
+        if (outcome.result == GameResult::Draw) {
+            return "Draw.";
+        }
+        return whiteWins ? "White wins." : "Black wins.";
+    }
+    std::unreachable();
+}
 
 bool lacksMatingMaterial(const Position& position, Color color) noexcept {
     const Bitboard ours = position.pieces(color);

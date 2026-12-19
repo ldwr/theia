@@ -101,3 +101,13 @@ TEST_CASE("resignation, agreement and time") {
     cannotWin.flagFall(Color::White);
     CHECK(cannotWin.outcome() == GameOutcome{GameResult::Draw, Termination::Timeout});
 }
+
+TEST_CASE("outcomes in words") {
+    Game game;
+    CHECK(describe(game.outcome()).empty());
+    play(game, {"f3", "e5", "g4", "Qh4#"});
+    CHECK(describe(game.outcome()) == "Black wins by checkmate.");
+    CHECK(describe({GameResult::WhiteWins, Termination::Timeout}) == "White wins on time.");
+    CHECK(describe({GameResult::Draw, Termination::Stalemate}) == "Draw by stalemate.");
+    CHECK(describe({GameResult::Draw, Termination::Unspecified}) == "Draw.");
+}

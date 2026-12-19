@@ -4,6 +4,7 @@
 #include "core/movegen.hpp"
 #include "core/notation.hpp"
 #include "core/position.hpp"
+#include "engine/strength.hpp"
 #include "engine/uci_engine.hpp"
 #include "events.hpp"
 
@@ -72,5 +73,16 @@ TEST_SUITE("integration" * doctest::skip(stockfishMissing())) {
             REQUIRE(game.play(std::get<BestMove>(events.back()).move));
         }
         CHECK(game.moves().size() > 10);
+    }
+
+    TEST_CASE("Stockfish plays at every level") {
+        UciEngine engine = stockfish();
+        for (const Level& level : levels()) {
+            CAPTURE(level.name);
+            applyLevel(engine, level);
+            engine.search(core::Position::startingPosition(), {}, NodeLimit{2000});
+            const auto events = test::eventsUntil<BestMove>(engine);
+            CHECK(std::get<BestMove>(events.back()).move != core::Move::none());
+        }
     }
 }

@@ -1,46 +1,78 @@
+#include "app/match.hpp"
+#include "app/opponent.hpp"
+#include "app/screens/play_screen.hpp"
+#include "ui/audio.hpp"
+#include "ui/fonts.hpp"
+#include "ui/piece_atlas.hpp"
 #include "ui/window.hpp"
 
-#include <imgui.h>
 #include <windows.h>
 
 #include <cstdio>
+#include <exception>
+#include <expected>
+#include <filesystem>
 #include <string>
+#include <utility>
+
+using namespace theia;
 
 namespace {
 
-using theia::ui::NextFrame;
-
 /// Optimised builds have no console, so a fatal error also gets a message box.
-void reportFatalError(const std::string& message) {
-    std::fprintf(stderr, "theia: %s\n", message.c_str());
-    MessageBoxA(nullptr, message.c_str(), "Theia", MB_OK | MB_ICONERROR);
+void reportFatalError(const char* message) {
+    std::fprintf(stderr, "theia: %s\n", message);
+    MessageBoxA(nullptr, message, "Theia", MB_OK | MB_ICONERROR);
 }
 
-/// Stands in for the menu screen until it exists.
-NextFrame drawPlaceholder() {
-    const ImGuiViewport& viewport = *ImGui::GetMainViewport();
-    ImGui::SetNextWindowPos(viewport.WorkPos);
-    ImGui::SetNextWindowSize(viewport.WorkSize);
+/// The folder of theia.exe, which also holds the assets and the engine.
+std::filesystem::path programFolder() {
+    constexpr DWORD kMaxLength = 32768; // Windows' limit for any path.
+    std::wstring path(kMaxLength, L'\0');
+    path.resize(GetModuleFileNameW(nullptr, path.data(), kMaxLength));
+    return std::filesystem::path{path}.parent_path();
+}
 
-    constexpr ImGuiWindowFlags kFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
-                                        ImGuiWindowFlags_NoSavedSettings |
-                                        ImGuiWindowFlags_NoBringToFrontOnFocus;
-    if (ImGui::Begin("##placeholder", nullptr, kFlags)) {
-        ImGui::TextUnformatted("Theia");
-        ImGui::TextDisabled("Dear ImGui %s", IMGUI_VERSION);
+std::expected<void, std::string> runApp() {
+    const std::filesystem::path folder = programFolder();
+    const std::filesystem::path assets = folder / "assets";
+
+    auto window = ui::Window::create(
+        {.title = "Theia", .width = 1280, .height = 800, .minWidth = 480, .minHeight = 400});
+    if (!window) {
+        return std::unexpected(std::move(window.error()));
     }
-    ImGui::End();
-    return NextFrame::OnEvent;
+    const auto fonts = ui::loadFonts(assets / "fonts");
+    if (!fonts) {
+        return std::unexpected(fonts.error());
+    }
+    auto pieces = ui::PieceArt::load(assets / "pieces" / "cburnett");
+    if (!pieces) {
+        return std::unexpected(std::move(pieces.error()));
+    }
+    ui::Audio audio{assets / "sounds"};
+
+    app::PlayScreen screen{
+        app::Match{app::Opponent{folder / "stockfish.exe", ui::Window::wake}},
+        std::move(*pieces),
+        *fonts,
+        [&audio](ui::Sound sound) { audio.play(sound); },
+    };
+    window->run([&screen] { return screen.draw(); });
+    return {};
 }
 
 } // namespace
 
 int main() {
-    auto window = theia::ui::Window::create({.title = "Theia", .width = 1280, .height = 800});
-    if (!window) {
-        reportFatalError(window.error());
+    try {
+        if (const auto finished = runApp(); !finished) {
+            reportFatalError(finished.error().c_str());
+            return 1;
+        }
+        return 0;
+    } catch (const std::exception& error) {
+        reportFatalError(error.what());
         return 1;
     }
-    window->run(drawPlaceholder);
-    return 0;
 }

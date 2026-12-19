@@ -149,38 +149,6 @@ std::string describeScore(engine::Score score, core::Color sideToMove) {
     return std::format("{:+.2f}", sign * score.value / 100.0);
 }
 
-std::string describeOutcome(core::GameOutcome outcome) {
-    using enum core::Termination;
-    const std::string_view winner =
-        outcome.result == core::GameResult::WhiteWins ? "White" : "Black";
-    switch (outcome.termination) {
-    case Checkmate:
-        return std::format("{} wins by checkmate.", winner);
-    case Resignation:
-        return std::format("{} wins by resignation.", winner);
-    case Timeout:
-        return std::format("{} wins on time.", winner);
-    case Stalemate:
-        return "Draw by stalemate.";
-    case InsufficientMaterial:
-        return "Draw: neither side can checkmate.";
-    case ThreefoldRepetition:
-        return "Draw by threefold repetition.";
-    case FivefoldRepetition:
-        return "Draw by fivefold repetition.";
-    case FiftyMoveRule:
-        return "Draw by the fifty-move rule.";
-    case SeventyFiveMoveRule:
-        return "Draw by the seventy-five-move rule.";
-    case DrawAgreement:
-        return "Draw by agreement.";
-    case None:
-    case Unspecified:
-        break;
-    }
-    return "The game ended.";
-}
-
 /// The engine, restarted if it stops unexpectedly.
 class Opponent {
 public:
@@ -327,7 +295,7 @@ int play(std::span<char*> arguments) {
     say("\n{}\n{}\n\n{}",
         drawBoard(game.position(),
                   options->mode == Mode::Black ? core::Color::Black : core::Color::White),
-        describeOutcome(game.outcome()), core::writePgn(game, players));
+        core::describe(game.outcome()), core::writePgn(game, players));
     return 0;
 }
 

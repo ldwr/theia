@@ -1,7 +1,7 @@
 // A minimal UCI engine for testing the engine client without Stockfish. It plays its first legal
 // move, and behaves in ways a test can ask for:
 //
-//   go movetime <ms>             waits for "stop" before answering (a search in progress)
+//   go movetime 3600000          waits for "stop" before answering (a search in progress)
 //   go <anything else>           answers at once
 //   setoption name MultiPV ...   reports that many lines
 //   setoption name Crash ...     exits with code 3 at the next "go"
@@ -88,7 +88,7 @@ int main() {
             if (crash) {
                 std::_Exit(3);
             }
-            if (command.starts_with("go movetime")) {
+            if (command == "go movetime 3600000") {
                 while (std::getline(std::cin, line) && line != "stop") {
                     if (line == "quit") {
                         return 0;

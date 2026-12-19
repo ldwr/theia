@@ -1,0 +1,8 @@
+Chess pieces by Colin M.L. Burnett ("Cburnett")
+https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces
+
+Licensed under Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+https://creativecommons.org/licenses/by-sa/3.0/
+
+The files are unmodified apart from their names: Chess_klt45.svg is wK.svg, Chess_kdt45.svg is
+bK.svg, and so on.

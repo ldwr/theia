@@ -18,6 +18,8 @@ struct WindowSpec {
     std::string title;
     int width; ///< Client size at 100 % display scaling; scaled up on high-DPI monitors.
     int height;
+    int minWidth; ///< The smallest client size, also at 100 %.
+    int minHeight;
 };
 
 /// The application window: GLFW, an OpenGL 3.3 core context and Dear ImGui, owned together.
@@ -35,6 +37,9 @@ public:
     /// once per drawn frame, between ImGui::NewFrame() and ImGui::Render(). While every frame
     /// returns NextFrame::OnEvent the loop sleeps, so an idle window uses no CPU.
     void run(std::move_only_function<NextFrame()> frame);
+
+    /// Makes a sleeping window draw a frame. May be called from any thread.
+    static void wake() noexcept;
 
 private:
     struct State;

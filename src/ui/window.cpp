@@ -1,5 +1,7 @@
 #include "ui/window.hpp"
 
+#include "ui/theme.hpp"
+
 #include <GLFW/glfw3.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
@@ -18,10 +20,6 @@ namespace {
 constexpr int kGlVersionMajor = 3;
 constexpr int kGlVersionMinor = 3;
 constexpr const char* kGlslVersion = "#version 330 core";
-
-constexpr float kClearRed = 0.11F;
-constexpr float kClearGreen = 0.11F;
-constexpr float kClearBlue = 0.12F;
 
 // After input, ImGui needs a few frames to settle: hover state follows the mouse one frame late,
 // and auto-sized windows measure themselves on their first frame. The loop draws this many frames
@@ -76,7 +74,7 @@ public:
         ImGuiIO& io = ImGui::GetIO();
         io.IniFilename = nullptr; // The layout is fixed by the app; nothing to persist.
         io.LogFilename = nullptr;
-        ImGui::StyleColorsDark();
+        applyTheme(ImGui::GetStyle());
 
         if (!ImGui_ImplGlfw_InitForOpenGL(window, true)) {
             ImGui::DestroyContext(context);
@@ -130,8 +128,11 @@ struct Window::State {
     GlfwWindow window;
     ImGuiSession imgui;
     ImGuiStyle baseStyle; // Unscaled; the live style is this scaled to the monitor's DPI.
+    int minWidth;         // Unscaled, like the style.
+    int minHeight;
     std::move_only_function<NextFrame()> frame;
     NextFrame next = NextFrame::OnEvent;
+    bool drawing = false;
 
     static State& of(GLFWwindow* window) {
         return *static_cast<State*>(glfwGetWindowUserPointer(window));
@@ -141,7 +142,22 @@ struct Window::State {
         return glfwGetWindowAttrib(window.get(), GLFW_ICONIFIED) == GLFW_TRUE;
     }
 
+    /// Adapts the style and the smallest window size to a monitor with the given content scale.
+    void setContentScale(float scale) const {
+        applyContentScale(baseStyle, scale);
+        const auto scaled = [scale](int length) {
+            return static_cast<int>(static_cast<float>(length) * scale);
+        };
+        glfwSetWindowSizeLimits(window.get(), scaled(minWidth), scaled(minHeight), GLFW_DONT_CARE,
+                                GLFW_DONT_CARE);
+    }
+
     void drawFrame() {
+        // A frame may open a system dialog, whose own message loop can ask for a redraw.
+        if (drawing) {
+            return;
+        }
+        drawing = true;
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
@@ -152,10 +168,12 @@ struct Window::State {
         int height = 0;
         glfwGetFramebufferSize(window.get(), &width, &height);
         glViewport(0, 0, width, height);
-        glClearColor(kClearRed, kClearGreen, kClearBlue, 1.0F);
+        const ImVec4 background = ImGui::GetStyleColorVec4(ImGuiCol_WindowBg);
+        glClearColor(background.x, background.y, background.z, 1.0F);
         glClear(GL_COLOR_BUFFER_BIT);
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
         glfwSwapBuffers(window.get());
+        drawing = false;
     }
 };
 
@@ -190,6 +208,8 @@ std::expected<Window, std::string> Window::create(const WindowSpec& spec) {
         .window = std::move(window),
         .imgui = std::move(*imgui),
         .baseStyle = ImGui::GetStyle(),
+        .minWidth = spec.minWidth,
+        .minHeight = spec.minHeight,
         .frame = {},
     });
 
@@ -205,13 +225,13 @@ std::expected<Window, std::string> Window::create(const WindowSpec& spec) {
         }
     });
     glfwSetWindowContentScaleCallback(handle, [](GLFWwindow* w, float xScale, float /*yScale*/) {
-        applyContentScale(State::of(w).baseStyle, xScale);
+        State::of(w).setContentScale(xScale);
     });
 
     float xScale = 1.0F;
     float yScale = 1.0F;
     glfwGetWindowContentScale(handle, &xScale, &yScale);
-    applyContentScale(state->baseStyle, xScale);
+    state->setContentScale(xScale);
 
     return Window{std::move(state)};
 }
@@ -244,6 +264,10 @@ void Window::run(std::move_only_function<NextFrame()> frame) {
     }
 
     s.frame = nullptr;
+}
+
+void Window::wake() noexcept {
+    glfwPostEmptyEvent();
 }
 
 } // namespace theia::ui
