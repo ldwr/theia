@@ -27,3 +27,11 @@ enable_testing()
 add_subdirectory(src)
 add_subdirectory(tests)
 add_subdirectory(bench)
+add_subdirectory(tools)
+
+# The engine (built by tools/build_stockfish.ps1) belongs next to the executables. Checked on every
+# build, so it arrives as soon as it has been built, without reconfiguring.
+add_custom_target(engine_copy ALL
+    COMMAND "${CMAKE_COMMAND}" "-DSOURCE=${PROJECT_SOURCE_DIR}/engines/stockfish.exe"
+            "-DDESTINATION=${CMAKE_RUNTIME_OUTPUT_DIRECTORY}" -P "${PROJECT_SOURCE_DIR}/cmake/CopyIfPresent.cmake"
+    VERBATIM)

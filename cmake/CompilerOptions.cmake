@@ -39,7 +39,8 @@ target_compile_options(theia_defaults INTERFACE
     -Wall -Wextra -Wpedantic
     -Wshadow -Wconversion -Wsign-conversion
     -Werror)
-target_compile_definitions(theia_defaults INTERFACE WIN32_LEAN_AND_MEAN NOMINMAX)
+# Windows 10 is the oldest supported version; MinGW's headers otherwise default to Windows 7's API.
+target_compile_definitions(theia_defaults INTERFACE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00)
 
 # Debug builds stop at undefined behaviour. The toolchain ships no sanitizer runtimes (so no ASan),
 # but UBSan's trap mode needs none: UB raises an illegal instruction (0xC000001D) at the fault.
